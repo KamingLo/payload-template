@@ -18,9 +18,10 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
   },
   "dependencies": {
-    "@payloadcms/db-sqlite": "3.85.0",
+    "@payloadcms/db-mongodb": "^3.96.0",
     "@payloadcms/next": "3.85.0",
     "@payloadcms/richtext-lexical": "3.85.0",
+    "@payloadcms/storage-s3": "^3.96.0",
     "@payloadcms/ui": "3.85.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",

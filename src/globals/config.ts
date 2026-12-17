@@ -4,22 +4,12 @@ export const Settings: GlobalConfig = {
   slug: 'settings',
   fields: [
     {
-      name: 'darkModeIcon',
+      name: 'icon',
       type: 'upload',
       relationTo: 'media',
     },
     {
-      name: 'darkModeLogo',
-      type: 'upload',
-      relationTo: 'media',
-    },
-    {
-      name: 'lightModeIcon',
-      type: 'upload',
-      relationTo: 'media',
-    },
-    {
-      name: 'lightModeLogo',
+      name: 'logo',
       type: 'upload',
       relationTo: 'media',
     },

@@ -1,6 +1,7 @@
 import { Settings } from './globals/config'
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -17,8 +18,11 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const iconUrl = 'http://localhost:3000/api/media/file/Logo-light.png'
-const darkIconUrl = 'http://localhost:3000/api/media/file/Logo-dark.png'
 const openGraphUrl = 'http://localhost:3000/api/media/file/Logo-light-text-1.png'
+
+const mediaStorageMode = (process.env.MEDIA_STORAGE || 'local').toLowerCase()
+const isCloudflareStorage = mediaStorageMode === 'cloudflare' || mediaStorageMode === 'r2'
+const r2PublicUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, '')
 
 export default buildConfig({
   admin: {
@@ -48,14 +52,6 @@ export default buildConfig({
           rel: 'icon',
           url: iconUrl,
         },
-        {
-          fetchPriority: 'high',
-          sizes: '32x32',
-          type: 'image/png',
-          rel: 'icon',
-          url: darkIconUrl,
-          media: '(prefers-color-scheme:dark)',
-        },
       ],
     },
     livePreview: {
@@ -75,11 +71,34 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || '',
-    },
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URL || '',
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    ...(isCloudflareStorage
+      ? [
+          s3Storage({
+            collections: {
+              media: r2PublicUrl
+                ? {
+                    disablePayloadAccessControl: true,
+                    generateFileURL: ({ filename }) => `${r2PublicUrl}/${filename}`,
+                  }
+                : true,
+            },
+            bucket: process.env.R2_BUCKET || '',
+            config: {
+              credentials: {
+                accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
+                secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
+              },
+              region: process.env.R2_REGION || 'auto',
+              endpoint: process.env.R2_ENDPOINT || '',
+              forcePathStyle: true,
+            },
+          }),
+        ]
+      : []),
+  ],
 })

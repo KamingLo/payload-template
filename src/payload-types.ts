@@ -92,7 +92,7 @@ export interface Config {
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: number;
+    defaultIDType: string;
   };
   fallbackLocale: null;
   globals: {
@@ -134,7 +134,7 @@ export interface UserAuthOperations {
  * via the `definition` "users".
  */
 export interface User {
-  id: number;
+  id: string;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -142,6 +142,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -159,7 +160,7 @@ export interface User {
  * via the `definition` "media".
  */
 export interface Media {
-  id: number;
+  id: string;
   alt: string;
   updatedAt: string;
   createdAt: string;
@@ -178,7 +179,7 @@ export interface Media {
  * via the `definition` "pages".
  */
 export interface Page {
-  id: number;
+  id: string;
   title: string;
   slug: string;
   layout?:
@@ -189,7 +190,7 @@ export interface Page {
             description: string;
             ctaText: string;
             ctaLink: string;
-            image?: (number | null) | Media;
+            image?: (string | null) | Media;
             features?:
               | {
                   title: string;
@@ -207,7 +208,7 @@ export interface Page {
             description: string;
             ctaText?: string | null;
             ctaLink?: string | null;
-            image?: (number | null) | Media;
+            image?: (string | null) | Media;
             alignment?: ('left' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -294,15 +295,15 @@ export interface Page {
  * via the `definition` "blogs".
  */
 export interface Blog {
-  id: number;
+  id: string;
   title: string;
   slug: string;
   excerpt: string;
-  featuredImage: number | Media;
+  featuredImage: string | Media;
   /**
    * Pilih beberapa foto tambahan untuk ditampilkan di bagian galeri artikel.
    */
-  gallery?: (number | Media)[] | null;
+  gallery?: (string | Media)[] | null;
   content: {
     root: {
       type: string;
@@ -320,7 +321,7 @@ export interface Blog {
   };
   publishedAt: string;
   category?: string | null;
-  author?: (number | null) | User;
+  author?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -329,9 +330,9 @@ export interface Blog {
  * via the `definition` "navbar-liquid".
  */
 export interface NavbarLiquid {
-  id: number;
+  id: string;
   brandName: string;
-  logo?: (number | null) | Media;
+  logo?: (string | null) | Media;
   links?:
     | {
         label: string;
@@ -348,7 +349,7 @@ export interface NavbarLiquid {
  * via the `definition` "footer-global".
  */
 export interface FooterGlobal {
-  id: number;
+  id: string;
   copyright: string;
   links?:
     | {
@@ -365,7 +366,7 @@ export interface FooterGlobal {
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
+  id: string;
   key: string;
   data:
     | {
@@ -382,36 +383,36 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: string;
   document?:
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null)
     | ({
         relationTo: 'media';
-        value: number | Media;
+        value: string | Media;
       } | null)
     | ({
         relationTo: 'pages';
-        value: number | Page;
+        value: string | Page;
       } | null)
     | ({
         relationTo: 'blogs';
-        value: number | Blog;
+        value: string | Blog;
       } | null)
     | ({
         relationTo: 'navbar-liquid';
-        value: number | NavbarLiquid;
+        value: string | NavbarLiquid;
       } | null)
     | ({
         relationTo: 'footer-global';
-        value: number | FooterGlobal;
+        value: string | FooterGlobal;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -421,10 +422,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: string;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   key?: string | null;
   value?:
@@ -444,7 +445,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
+  id: string;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -462,6 +463,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -691,11 +693,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * via the `definition` "settings".
  */
 export interface Setting {
-  id: number;
-  darkModeIcon?: (number | null) | Media;
-  darkModeLogo?: (number | null) | Media;
-  lightModeIcon?: (number | null) | Media;
-  lightModeLogo?: (number | null) | Media;
+  id: string;
+  icon?: (string | null) | Media;
+  logo?: (string | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -704,10 +704,8 @@ export interface Setting {
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
-  darkModeIcon?: T;
-  darkModeLogo?: T;
-  lightModeIcon?: T;
-  lightModeLogo?: T;
+  icon?: T;
+  logo?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
